@@ -1,7 +1,7 @@
 {
   "name": "dsh-skill-order",
-  "version": "1.4.1",
-  "description": "DSH 技能控制（别名技能管家）：分组排序、行内改名、导入本机目录或 zip，改完斜杠菜单立刻生效。",
+  "version": "1.5.0",
+  "description": "DSH 技能控制（别名技能管家）：分组排序、行内改名、简介超长就地编辑与自动缩短、导入本机目录或 zip，改完斜杠菜单立刻生效。",
   "type": "module",
   "license": "MIT",
   "author": "yjnmedia",
@@ -28,7 +28,7 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
-    "smoke": "node scripts/render-smoke.mjs && SMOKE_EN=1 node scripts/render-smoke.mjs"
+    "smoke": "node scripts/smoke.mjs"
   },
   "engines": {
     "node": ">=20",

@@ -20,7 +20,7 @@ function mockRes() {
   }
 }
 
-test('apply 只向 webServer 注册 list / stamp / apply 三条路由', async () => {
+test('apply 注册 list / stamp / refresh / settings / fresh / apply / import / rename / desc 九条路由', async () => {
   const registered = []
   const ctx = {
     webServer: {
@@ -39,7 +39,7 @@ test('apply 只向 webServer 注册 list / stamp / apply 三条路由', async ()
 
   assert.equal(name, 'dsh-skill-order')
   assert.deepEqual(inject, ['webServer', 'llm', 'skills'])
-  assert.equal(registered.length, 8)
+  assert.equal(registered.length, 9)
   assert.equal(registered[0].kind, 'exact')
   assert.equal(registered[0].path, '/api/dsh-skill-order/list')
   assert.equal(registered[1].path, '/api/dsh-skill-order/stamp')
@@ -49,6 +49,7 @@ test('apply 只向 webServer 注册 list / stamp / apply 三条路由', async ()
   assert.equal(registered[5].path, '/api/dsh-skill-order/apply')
   assert.equal(registered[6].path, '/api/dsh-skill-order/import')
   assert.equal(registered[7].path, '/api/dsh-skill-order/rename')
+  assert.equal(registered[8].path, '/api/dsh-skill-order/desc')
 
   const res = mockRes()
   await registered[0].handler({ method: 'GET', socket: { remoteAddress: '127.0.0.1' } }, res)

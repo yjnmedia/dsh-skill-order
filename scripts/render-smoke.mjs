@@ -1,5 +1,6 @@
 // 客户端渲染冒烟：用假 React 把技能控制面板真渲染一遍，中英各一次。
-// 只读、不联网、不启动服务。运行：node scripts/render-smoke.mjs
+// 只读、不联网、不启动服务。运行：node scripts/render-smoke.mjs（默认中文）
+// 中英两遍一次跑完用 npm run smoke（scripts/smoke.mjs 负责起两遍）。
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -17,7 +18,12 @@ globalThis.window = {
   navigator: { language: EN ? 'en-US' : 'zh-CN' },
 }
 const skills = [
-  { id: '10-image-prompt', name: '10-image-prompt', description: '按五段式编写文生图正面词与负面词', source: 'user' },
+  {
+    id: '10-image-prompt',
+    name: '10-image-prompt',
+    description: '按五段式编写文生图正面词与负面词，另含构图、光线、镜头与负面词清单的完整写法',
+    source: 'user',
+  },
   { id: '01-readme-rewrite', name: '01-readme-rewrite', description: '把仓库首页按读者视角重排', source: 'superpowers' },
 ]
 const extras = [
@@ -75,8 +81,12 @@ api.apply({
 if (!page) throw new Error('没有注册左栏入口')
 
 const skillsWithFlags = skills.map((s) => Object.assign({}, s))
+// 顺序必须跟 SkillOrderPage 里 useState 的调用顺序一致：
+// skills, loading, busy, status, error, drop, notice, edit, editValue,
+// descEdit, descValue, descBusy, descNote, fresh, lang, ops, extras, collapsed…
 const seq = [
-  skillsWithFlags, false, false, '', '', null, '', '', '', [], EN ? 'en' : 'zh',
+  skillsWithFlags, false, false, '', '', null, '', '', '',
+  '', '', false, '', [], EN ? 'en' : 'zh',
   { autoPopup: true, autoPinNew: true }, extras, {},
 ]
 drive = { seq, i: 0 }
@@ -149,6 +159,22 @@ textsOf(tree, collected)
 if (process.env.DEBUG_SMOKE) console.log(JSON.stringify(collected))
 const text = collected.join(' ')
 
+// 第二遍：让行内简介编辑器展开，确认按钮和宽度提示都在。
+let editingText = ''
+if (failures.length === 0) {
+  try {
+    const editingSeq = seq.slice()
+    editingSeq[9] = skillsWithFlags[0].id
+    drive = { seq: editingSeq, i: 0 }
+    const editingTree = resolve(page({}), 0)
+    const editingCollected = []
+    textsOf(editingTree, editingCollected)
+    editingText = editingCollected.join(' ')
+  } catch (error) {
+    failures.push('简介编辑器渲染抛错：' + error.message)
+  }
+}
+
 if (failures.length === 0) {
   if (EN) {
     if (!text.includes('Skill control')) failures.push('EN：标题没翻成 Skill control')
@@ -167,6 +193,10 @@ if (failures.length === 0) {
     if (!text.includes('用户技能')) failures.push('中文：缺少「用户技能」分组')
     if (!text.includes('系统内置')) failures.push('中文：缺少「系统内置」分组')
     if (!text.includes('由插件提供')) failures.push('中文：缺少「由插件提供」分组')
+    if (!/超 \d+/.test(text)) failures.push('中文：缺少「超 N」徽标')
+    if (!editingText.includes('自动缩短')) failures.push('简介编辑器：缺少「自动缩短」按钮')
+    if (!editingText.includes('保存')) failures.push('简介编辑器：缺少「保存」按钮')
+    if (!editingText.includes(' / 40')) failures.push('简介编辑器：缺少宽度提示')
   }
   const src = fs.readFileSync(clientPath, 'utf8')
   if (!src.includes('dsh-skill-order-lang')) failures.push('语言选择没有落到 localStorage')

@@ -41,6 +41,7 @@ dsh plugin --profile desktop add "E:\000Dev\TuoZiWorkbench\Yichajian\dsh-skill-o
 | GET / POST | `/api/dsh-skill-order/settings` | 读写 `autoPopup`、`autoPinNew` |
 | POST | `/api/dsh-skill-order/apply` | `{ order: [id, ...] }`，按顺序改名 |
 | POST | `/api/dsh-skill-order/rename` | `{ source, dirName, stem }`，只换词干 |
+| POST | `/api/dsh-skill-order/desc` | `{ source, dirName, action: 'shorten' }` 回建议不落盘；`action: 'save', description` 写回 `description` 一行 |
 | POST | `/api/dsh-skill-order/refresh` | 清宿主技能缓存并广播；插件代码变了顺带重载自己 |
 
 宿主侧用 `ctx.webServer.register({ kind: 'exact' })` 挂载。**不能只挂 `connection.fetch`**：那条通道在端点未注册时返回纯文本 `not found`，前端 `JSON.parse` 会直接报错。
